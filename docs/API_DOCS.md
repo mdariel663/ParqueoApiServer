@@ -13,7 +13,3 @@ La documentacion del endpoint de log se puede encontrar aqui: (`/docs/logs.md`)[
 # Endpoint de Reserva
 
 La documentacion del endpoint de reserva se puede encontrar aqui: (`/docs/reserva.md`)[https://github.com/mariod/ParqueoServerApi/blob/main/docs/reserva.md]
-
-# Endpoint de Espacio de Aparcamiento
-
-La documentacion del endpoint de espacio de aparcamiento se puede encontrar aqui: (`/docs/spaceParking.md`)[https://github.com/mariod/ParqueoServerApi/blob/main/docs/spaceParking.md]

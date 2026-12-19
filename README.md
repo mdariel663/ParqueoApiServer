@@ -4,10 +4,11 @@ Implementacion de un backend para el sistema de parqueo de vehiculos.
 
 ## Requisitos
 
-- Node.js
-- Express
+- Node.js 20
+- npm
 - MySQL
-- TypeScript
+- MongoDB
+- TypeScript (incluido como dependencia de desarrollo)
 
 ## Instalación
 
@@ -21,19 +22,62 @@ npm install
 
 ## Configuracion
 
-1. Crear un archivo de configuración en el `.env` con las siguientes variables o copia los datos de prueba de `.env.example`. Si tu base de datos MYSQL no tiene permisos de root, puedes usar el archivo `.env.example` como base y modificarlo para que se ajuste a tus necesidades.
-2. Ejecutar el siguiente comando para crear la base de datos y la tabla de usuarios:
+1. Crear el archivo de entorno a partir de la plantilla:
 
 ```bash
-npm run setup
+cp .env.example .env
 ```
+
+2. Ajustar las variables utilizadas por el código. La plantilla incluye las conexiones
+   MySQL y MongoDB:
+
+```dotenv
+PORT_SERVER=8000
+DB_HOST_MYSQL=localhost
+DB_USER_MYSQL=api_user
+DB_PASSWORD_MYSQL=api_password
+DB_NAME_MYSQL=apiParqueo
+DB_PORT_MYSQL=3306
+URI_MONGODB=mongodb://localhost:27017
+DB_MONGODB=ParqueoApiLog
+COLLECT_NAME_MONGODB=log
+TOKEN_KEY='tu-clave-secreta'
+```
+
+3. Inicializar MySQL con el script incluido:
+
+```bash
+mysql -u root -p < setupDB.sql
+```
+
+El script crea el usuario `api_user`, la base `apiParqueo`, las tablas y los
+procedimientos almacenados. Si usas otro usuario, modifica `DB_USER_MYSQL` y
+`DB_PASSWORD_MYSQL` en `.env` para que correspondan a una cuenta con acceso a esa base.
 
 # Ejecucion
 
-1. Ejecutar el siguiente comando para iniciar el servidor:
+Para desarrollo, con reinicio automático:
 
 ```bash
+npm run dev
+```
+
+Para ejecutar la compilación:
+
+```bash
+npm run build
 npm start
+```
+
+El servidor exige conexiones disponibles a MySQL y MongoDB antes de aceptar solicitudes.
+Por defecto escucha en `http://localhost:8000`.
+
+## Comandos de desarrollo
+
+```bash
+npm test       # ejecutar las pruebas con Jest
+npm run lint   # revisar el código con ESLint
+npm run build  # compilar TypeScript a dist/
 ```
 
 ## Documentación
@@ -44,68 +88,18 @@ La gestion de session para postman esta automatizada. Luego de iniciar session e
 
 # Posibles errores
 
-1.  Si se produce un error de permisos, ejecutar el siguiente comando para corregirlo:
+Si aparece `Access denied` al conectar MySQL, verifica que:
+
+- El usuario configurado en `DB_USER_MYSQL` exista y tenga acceso a `apiParqueo`.
+- `DB_PASSWORD_MYSQL` coincida con la contraseña de ese usuario.
+- `DB_HOST_MYSQL` y `DB_PORT_MYSQL` apunten al servidor MySQL correcto.
+- El script `setupDB.sql` se haya ejecutado desde una cuenta con permisos suficientes.
+
+Puedes volver a crear el entorno local ejecutando:
 
 ```bash
-npm run setup --unsafe-perm
+mysql -u root -p < setupDB.sql
 ```
 
-2.  Si el problema persiste y se muestra algo como esto:
-
-```
-=============== Datos ingresados ===============
-host:  localhost
-user:  root
-password:
-Error configurando la base de datos: Error: Access denied for user 'root'@'localhost'
- at Object.createConnection (/media/mariod/Almacen600GB/WorkFlow/ParqueoServerApi/node_modules/mysql2/promise.js:253:31)....
-```
-
-Aqui tienes 3 opciones
-
-1.  Configurar el .env con tu usuario de base de datos que tendrias que crear. Abres el fichero .env y modifica las variables DBUSER_MYSQL_DEFAULT y DBPASSWORD_MYSQL_DEFAULT
-
-```
-DBUSER_MYSQL_DEFAULT=tu_usuario_sql
-DBPASSWORD_MYSQL_DEFAULT=tu_password_sql
-
-```
-
-3.  Configura el acceso sin contraseña (opcional y no recomendado en producción): Si deseas permitir que root acceda sin contraseña, configura MySQL para que permita esta autenticación. Puedes hacerlo, pero solo en entornos de desarrollo:
-
-```bash
-mysql -u root -p
-```
-
-4.  Ejecutar manualmente el script de base de datos ubicado en `setupDB.sql`
-
-5.  Si el problema persiste y se muestra algo como esto:
-
-```
-Error: Access denied for user 'root'@'localhost'......    at Object.createConnection (/media/mariod/Almacen600GB/WorkFlow/ParqueoServerApi/node_modules/mysql2/promise.js:253:31)....
-```
-
-Aqui tienes 3 opciones
-
-1.  Configurar el .env con tu usuario de base de datos que tendrias que crear. Abres el fichero .env y modifica las variables DBUSER_MYSQL_DEFAULT y DBPASSWORD_MYSQL_DEFAULT
-
-```
-DBUSER_MYSQL_DEFAULT=tu_usuario_sql
-DBPASSWORD_MYSQL_DEFAULT=tu_password_sql
-
-```
-
-- Configura el acceso sin contraseña (opcional y no recomendado en producción): Si deseas permitir que root acceda sin contraseña, configura MySQL para que permita esta autenticación.
-
-```sql
-sudo mysql -u root // o en windows lo mismo pero sin el sudo
-
-ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY '';
-FLUSH PRIVILEGES;
-```
-
-2.  Ejecutar el script de base de datos ubicado en `setupDB.sql`
-
-```
-mysql -u nombre_de_usuario -p < archivo.sql
-```
+Si MongoDB no está disponible, el servidor no se iniciará. Comprueba que el servicio
+MongoDB esté activo y que `URI_MONGODB` sea válido.
